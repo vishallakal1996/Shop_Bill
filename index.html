@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PharmBill – Medical Shop Billing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--teal:#0f766e;--teal2:#14b8a6;--ink:#0f172a;--mut:#475569;--bg:#eef4f3;--line:#cbd5d1;--red:#b91c1c;--redbg:#fee2e2;--amb:#fef3c7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
+header{background:var(--ink);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:20;border-bottom:4px solid var(--teal2)}
+header h1{margin:0;font-size:19px}header small{color:#99f6e4}
+main{max-width:720px;margin:0 auto;padding:12px}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--ink);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-height:60px;background:none;border:0;color:#cbd5e1;font-size:14px;font-weight:600}
+nav button.on{color:#fff;background:var(--teal)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}
+input,select,button,textarea{font:inherit}
+input,select{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:3px solid var(--teal2);border-color:var(--teal)}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0 3px}
+.btn{min-height:52px;padding:0 16px;border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.btn.dark{background:var(--ink)}.btn.out{background:#fff;color:var(--teal);border:2px solid var(--teal)}.btn.red{background:var(--red)}
+.btn.sm{min-height:42px;font-size:14px;padding:0 12px}.btn.full{width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#reader{width:100%;margin-bottom:8px;border-radius:10px;overflow:hidden;display:none}
+#res{position:relative}
+.sug{background:#fff;border:2px solid var(--teal);border-radius:10px;margin-top:4px;overflow:hidden}
+.sug div{padding:12px;border-bottom:1px solid var(--line);cursor:pointer}.sug div:last-child{border:0}.sug div:active{background:#ccfbf1}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.item .top{display:flex;justify-content:space-between;gap:8px}
+.item small{color:var(--mut)}
+.x{width:44px;height:44px;border:0;border-radius:10px;background:var(--redbg);color:var(--red);font-size:18px;font-weight:700}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:48px;height:48px;border-radius:10px;border:2px solid var(--teal);background:#fff;color:var(--teal);font-size:24px;font-weight:700}
+.qty span{min-width:30px;text-align:center;font-weight:700;font-size:18px}
+.dsc{width:84px}.dsc input{min-height:44px}
+.warn{background:var(--redbg);color:var(--red);font-weight:700;padding:6px 10px;border-radius:8px;margin:6px 0;border:1px solid var(--red)}
+.low{background:var(--amb);color:#92400e;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:18px 0;margin:0}
+.tot div{display:flex;justify-content:space-between;padding:4px 0}
+.grand{background:var(--ink);color:#fff;border-radius:10px;padding:14px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.seg button{min-height:52px;border-radius:10px;border:2px solid var(--teal);background:#fff;color:var(--teal);font-weight:700;font-size:16px}.seg button.on{background:var(--teal);color:#fff}
+#qr{display:flex;justify-content:center;padding:12px;background:#fff}#qr img,#qr canvas{max-width:100%}
+.change{font-size:26px;font-weight:800;color:var(--teal);margin-top:8px}.change.bad{color:var(--red)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.stat div{background:var(--ink);color:#fff;border-radius:10px;padding:10px}.stat b{display:block;font-size:20px;color:#5eead4}
+#toast{position:fixed;left:12px;right:12px;bottom:76px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;z-index:60;display:none;border-left:6px solid var(--teal2);font-weight:600}
+#toast.err{border-color:#f87171}
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:50;display:none;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+#modal .box{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+#receipt{display:none}
+@media print{
+ body>*:not(#receipt){display:none!important}
+ body{background:#fff;padding:0}
+ #receipt{display:block!important;font:12px/1.35 "Courier New",monospace;color:#000;margin:0 auto;padding:4mm}
+ #receipt.thermal{width:76mm}#receipt.a4{width:190mm;font-size:14px}
+ #receipt table{width:100%;border-collapse:collapse}#receipt td,#receipt th{padding:2px 0;text-align:left;vertical-align:top}
+ #receipt .r{text-align:right}#receipt hr{border:0;border-top:1px dashed #000}
+ @page{margin:3mm}
+}
+</style>
+</head>
+<body>
+<header><h1 id="hName">PharmBill</h1><small id="hSub">Medical shop billing</small></header>
+<main>
+
+<section class="tab on" id="t-bill">
+ <div class="card">
+  <button class="btn full" id="scanBtn" onclick="toggleScan()">📷 Start barcode scanner</button>
+  <div id="reader" style="margin-top:8px"></div>
+  <label for="q">Search medicine name or barcode</label>
+  <div id="res"><input id="q" type="search" autocomplete="off" placeholder="Type name or barcode, press Enter" oninput="search()" onkeydown="if(event.key==='Enter')enterSearch()"><div id="sug"></div></div>
+ </div>
+ <div class="card"><h2>Bill items</h2><div id="cart"></div></div>
+ <div class="card tot">
+  <div class="row" style="justify-content:space-between"><label for="od" style="margin:0">Overall discount %</label><div class="dsc"><input id="od" type="number" min="0" max="100" step="0.01" placeholder="0" oninput="renderTotals();renderPay()"></div></div>
+  <div id="tot"></div>
+ </div>
+ <div class="card">
+  <h2>Payment</h2>
+  <div class="seg"><button id="pCash" class="on" onclick="setPay('cash')">💵 Cash</button><button id="pUpi" onclick="setPay('upi')">📱 UPI QR</button></div>
+  <div id="payBox"></div>
+ </div>
+ <div class="card">
+  <h2>Customer details</h2>
+  <label for="cn">Customer name</label><input id="cn" placeholder="Customer name">
+  <label for="cp">Customer WhatsApp number</label><input id="cp" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+  <label for="dn">Doctor name (optional)</label><input id="dn" placeholder="Dr.">
+ </div>
+ <div class="grid">
+  <button class="btn full" onclick="finish('save')">✔ Save bill</button>
+  <button class="btn full dark" onclick="finish('print')">🖨 Save &amp; print</button>
+ </div>
+ <button class="btn full" style="margin-top:8px;background:#16a34a" onclick="finish('wa')">Save &amp; send on WhatsApp</button>
+ <button class="btn full out" style="margin-top:8px" onclick="clearCart()">Clear bill</button>
+</section>
+
+<section class="tab" id="t-stock">
+ <div class="card">
+  <div class="row"><input id="sq" style="flex:1" type="search" placeholder="Filter medicines" oninput="renderStock()"><button class="btn" onclick="openModal({})">+ Add</button></div>
+ </div>
+ <div id="stock"></div>
+</section>
+
+<section class="tab" id="t-hist">
+ <div class="stat" id="stat"></div>
+ <div class="card"><label for="hd">Show bills for date</label><div class="row"><input id="hd" type="date" style="flex:1" onchange="renderHist()"><button class="btn out sm" onclick="$('#hd').value='';renderHist()">All</button></div></div>
+ <div id="hist"></div>
+</section>
+
+<section class="tab" id="t-set">
+ <div class="card">
+  <h2>Shop settings</h2>
+  <label for="sShop">Medical shop name</label><input id="sShop">
+  <label for="sAddr">Address</label><input id="sAddr">
+  <label for="sPhone">Phone</label><input id="sPhone" type="tel">
+  <label for="sDl">Drug License No. (DL No.)</label><input id="sDl">
+  <label for="sGst">GSTIN</label><input id="sGst" style="text-transform:uppercase">
+  <label for="sUpi">Shop UPI ID</label><input id="sUpi" placeholder="shopname@bank" autocapitalize="off">
+  <label for="sPaper">Print size</label><select id="sPaper"><option value="thermal">Thermal (80 mm)</option><option value="a4">A4</option></select>
+  <button class="btn full" style="margin-top:12px" onclick="saveSettings()">Save settings</button>
+ </div>
+ <div class="card">
+  <h2>Backup &amp; restore</h2>
+  <p style="margin:0 0 10px;color:var(--mut)">Data lives only in this browser. Export a backup regularly and keep the file safe.</p>
+  <button class="btn full" onclick="exportData()">⬇ Export Backup (JSON)</button>
+  <button class="btn full out" style="margin-top:8px" onclick="$('#imp').click()">⬆ Import Backup</button>
+  <input id="imp" type="file" accept=".json,application/json" style="display:none" onchange="importData(this)">
+ </div>
+</section>
+</main>
+
+<nav>
+ <button class="on" data-t="bill" onclick="go('bill')">Billing</button>
+ <button data-t="stock" onclick="go('stock')">Inventory</button>
+ <button data-t="hist" onclick="go('hist')">Sales</button>
+ <button data-t="set" onclick="go('set')">Settings</button>
+</nav>
+
+<div id="modal"><div class="box">
+ <h2 id="mTitle">Add medicine</h2>
+ <div id="mNew" class="warn" style="display:none;background:#ccfbf1;color:#115e59;border-color:#0f766e">New barcode — enter details once. Next scan adds it directly.</div>
+ <label for="mCode">Barcode</label><input id="mCode">
+ <label for="mName">Medicine name</label><input id="mName" placeholder="e.g. Paracetamol 500mg">
+ <div class="grid">
+  <div><label for="mBatch">Batch number</label><input id="mBatch"></div>
+  <div><label for="mExp">Expiry (MM/YYYY)</label><input id="mExp" inputmode="numeric" maxlength="7" placeholder="MM/YYYY" oninput="fmtExp(this)"></div>
+  <div><label for="mMrp">MRP (₹)</label><input id="mMrp" type="number" min="0" step="0.01" inputmode="decimal"></div>
+  <div><label for="mGst">GST %</label><select id="mGst"><option>0</option><option selected>5</option><option>12</option><option>18</option></select></div>
+ </div>
+ <label for="mStock">Stock qty</label><input id="mStock" type="number" min="0" step="1" inputmode="numeric">
+ <div class="grid" style="margin-top:14px"><button class="btn out" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveMed()">Save medicine</button></div>
+</div></div>
+
+<div id="toast"></div>
+<div id="receipt"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+(+n||0).toFixed(2);
+const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Storage full or blocked — export a backup now',1)}};
+let meds=LS('ph_meds',[]),bills=LS('ph_bills',[]);
+let set=Object.assign({shop:'',addr:'',phone:'',dl:'',gstin:'',upi:'',paper:'thermal',seq:0},LS('ph_set',{}));
+let cart=[],pay='cash',modalCtx=null,scanner=null,scanning=false,lastCode='',lastT=0,actx=null,tt;
+const med=c=>meds.find(m=>m.code===c);
+
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className=err?'err':'';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
+function go(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='stock')renderStock();if(t==='hist')renderHist();if(t==='set')loadSettings();if(t!=='bill'&&scanning)toggleScan();window.scrollTo(0,0)}
+
+/* expiry */
+function expEnd(e){const m=/^(\d{1,2})\/(\d{4})$/.exec(e||'');if(!m||+m[1]<1||+m[1]>12)return null;return new Date(+m[2],+m[1],0,23,59,59)}
+function expState(e){const d=expEnd(e);if(!d)return'bad';const days=(d-new Date())/864e5;return days<0?'expired':days<=30?'soon':'ok'}
+function fmtExp(el){let v=el.value.replace(/\D/g,'').slice(0,6);if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);el.value=v}
+
+/* beep + scanner */
+function beep(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=1100;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.13)}catch(e){}}
+async function toggleScan(){
+ const b=$('#scanBtn'),r=$('#reader');
+ if(scanning){try{await scanner.stop()}catch(e){}scanning=false;r.style.display='none';b.textContent='📷 Start barcode scanner';return}
+ try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ if(typeof Html5Qrcode==='undefined'){toast('Scanner library not loaded. Check internet connection.',1);return}
+ r.style.display='block';scanner=scanner||new Html5Qrcode('reader');
+ try{await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:140}},onScan,()=>{});scanning=true;b.textContent='■ Stop scanner'}
+ catch(e){r.style.display='none';toast('Camera not available. Allow camera access (HTTPS required) or use search.',1)}
+}
+function onScan(code){
+ const now=Date.now();if($('#modal').classList.contains('on'))return;
+ if(code===lastCode&&now-lastT<2200)return;lastCode=code;lastT=now;beep();handleCode(code,true);
+}
+function handleCode(code,fromScan){
+ const m=med(code);
+ if(m)addToCart(m);else openModal({code:code,isNew:true,add:true,fromScan:!!fromScan});
+}
+
+/* search */
+function matches(q){q=q.trim().toLowerCase();if(!q)return[];return meds.filter(m=>m.name.toLowerCase().includes(q)||m.code.toLowerCase().includes(q)).slice(0,8)}
+function search(){
+ const l=matches($('#q').value);
+ $('#sug').innerHTML=l.length?'<div class="sug">'+l.map(m=>`<div data-c="${esc(m.code)}" onclick="pick(this.dataset.c)"><b>${esc(m.name)}</b><br><small>Batch ${esc(m.batch)} · Exp ${esc(m.exp)} · ${inr(m.mrp)} · Stock ${m.stock}</small></div>`).join('')+'</div>':'';
+}
+function pick(c){addToCart(med(c));$('#q').value='';$('#sug').innerHTML=''}
+function enterSearch(){
+ const v=$('#q').value.trim();if(!v)return;
+ const exact=med(v),l=matches(v);
+ if(exact)pick(v);else if(l.length===1)pick(l[0].code);
+ else if(!l.length){if(/^[A-Za-z0-9\-]{4,}$/.test(v)&&/\d/.test(v)){openModal({code:v,isNew:true,add:true});$('#q').value='';$('#sug').innerHTML=''}else toast('No medicine found. Add it from Inventory.',1)}
+}
+
+/* cart */
+function addToCart(m){
+ if(!m)return;
+ const st=expState(m.exp);
+ if(m.stock<=0){toast(m.name+' is out of stock',1);return}
+ let c=cart.find(x=>x.code===m.code);
+ if(c){if(c.qty+1>m.stock){toast('Only '+m.stock+' in stock',1);return}c.qty++}
+ else cart.push({code:m.code,qty:1,disc:0});
+ if(st==='expired')toast('⚠ '+m.name+' is EXPIRED',1);else if(st==='soon')toast('⚠ '+m.name+' expires within 30 days',1);else toast('Added: '+m.name);
+ renderCart();
+}
+function qty(code,d){const c=cart.find(x=>x.code===code),m=med(code);if(!c)return;const n=c.qty+d;if(n<1){rm(code);return}if(n>m.stock){toast('Only '+m.stock+' in stock',1);return}c.qty=n;renderCart()}
+function rm(code){cart=cart.filter(x=>x.code!==code);renderCart()}
+function idisc(code,v){const c=cart.find(x=>x.code===code);c.disc=Math.min(100,Math.max(0,parseFloat(v)||0));renderCart()}
+function clearCart(){if(cart.length&&!confirm('Clear all items from this bill?'))return;cart=[];$('#od').value='';renderCart()}
+function calc(){
+ const od=Math.min(100,Math.max(0,parseFloat($('#od').value)||0));
+ let sub=0,idisc=0,taxable=0,tax=0,lines=[];
+ cart.forEach(c=>{const m=med(c.code);if(!m)return;const g=m.mrp*c.qty,d=g*c.disc/100,after=g-d,net=after*(1-od/100),tb=net/(1+m.gst/100);
+  sub+=g;idisc+=d;taxable+=tb;tax+=net-tb;lines.push({c,m,g,d,after})});
+ const base=sub-idisc,odv=base*od/100,total=base-odv;
+ return{od,sub,idisc,odv,disc:idisc+odv,taxable,cgst:tax/2,sgst:tax/2,total,lines};
+}
+function renderCart(){
+ const T=calc();
+ $('#cart').innerHTML=T.lines.length?T.lines.map(({c,m,after})=>{
+  const st=expState(m.exp);
+  const w=st==='expired'?`<div class="warn">⚠ EXPIRED (${esc(m.exp)}) — do not sell</div>`:st==='soon'?`<div class="warn">⚠ Expiring soon (${esc(m.exp)})</div>`:st==='bad'?'<div class="warn">⚠ Invalid expiry date</div>':'';
+  return `<div class="item"><div class="top"><b>${esc(m.name)}</b><button class="x" data-c="${esc(c.code)}" onclick="rm(this.dataset.c)" aria-label="Remove">✕</button></div>
+  <small>Batch ${esc(m.batch)} · Exp ${esc(m.exp)} · MRP ${inr(m.mrp)} · GST ${m.gst}% · Stock ${m.stock}</small>${w}
+  <div class="row" style="justify-content:space-between;margin-top:6px"><div class="qty"><button data-c="${esc(c.code)}" onclick="qty(this.dataset.c,-1)">−</button><span>${c.qty}</span><button data-c="${esc(c.code)}" onclick="qty(this.dataset.c,1)">+</button></div>
+  <div class="dsc"><label style="margin:0">Disc %</label><input type="number" min="0" max="100" step="0.01" value="${c.disc||''}" placeholder="0" data-c="${esc(c.code)}" onchange="idisc(this.dataset.c,this.value)"></div><b style="font-size:18px">${inr(after)}</b></div></div>`}).join(''):'<p class="empty">No items yet. Scan a medicine or search by name.</p>';
+ renderTotals();renderPay();
+}
+function renderTotals(){
+ const T=calc();
+ $('#tot').innerHTML=`<div><span>Subtotal (MRP)</span><b>${inr(T.sub)}</b></div><div><span>Discount</span><b>− ${inr(T.disc)}</b></div><div><span>Taxable value</span><b>${inr(T.taxable)}</b></div><div><span>CGST</span><b>${inr(T.cgst)}</b></div><div><span>SGST</span><b>${inr(T.sgst)}</b></div><div class="grand"><span>Grand Total</span><span>${inr(T.total)}</span></div>`;
+}
+
+/* payment */
+function setPay(p){pay=p;$('#pCash').classList.toggle('on',p==='cash');$('#pUpi').classList.toggle('on',p==='upi');renderPay()}
+function renderPay(){
+ const T=calc(),box=$('#payBox');
+ if(pay==='cash'){
+  const prev=$('#cash')?$('#cash').value:'';
+  box.innerHTML=`<label for="cash">Cash received from customer (₹)</label><input id="cash" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(prev)}" oninput="renderChange()"><div id="chg"></div>`;renderChange();
+ }else{
+  if(!set.upi){box.innerHTML='<div class="warn">Add your shop UPI ID in Settings to show a payment QR.</div>';return}
+  if(T.total<=0){box.innerHTML='<p class="empty">Add items to generate the QR.</p>';return}
+  box.innerHTML=`<div id="qr"></div><p style="text-align:center;margin:6px 0 0"><b>Scan to pay ${inr(T.total)}</b><br><small>${esc(set.upi)}</small></p>`;
+  const url=`upi://pay?pa=${encodeURIComponent(set.upi)}&pn=${encodeURIComponent(set.shop||'Medical Shop')}&am=${T.total.toFixed(2)}&cu=INR`;
+  try{new QRCode($('#qr'),{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('#qr').textContent='QR library not loaded. Check internet connection.'}
+ }
+}
+function renderChange(){
+ const T=calc(),r=parseFloat($('#cash').value),el=$('#chg');
+ if(isNaN(r)){el.innerHTML='';return}
+ const d=r-T.total;
+ el.innerHTML=d>=-0.005?`<div class="change">Return Change (परत द्यायचे पैसे): ${inr(Math.max(0,d))}</div>`:`<div class="change bad">Short by ${inr(-d)}</div>`;
+}
+
+/* modal: add / edit medicine */
+function openModal(o){
+ modalCtx=o;const m=o.edit?med(o.edit):null;
+ $('#mTitle').textContent=m?'Edit medicine':'Add medicine';
+ $('#mNew').style.display=o.fromScan?'block':'none';
+ $('#mCode').value=m?m.code:(o.code||'');$('#mCode').readOnly=!!m||!!o.fromScan;
+ $('#mName').value=m?m.name:'';$('#mBatch').value=m?m.batch:'';$('#mExp').value=m?m.exp:'';
+ $('#mMrp').value=m?m.mrp:'';$('#mGst').value=m?m.gst:'5';$('#mStock').value=m?m.stock:'';
+ $('#modal').classList.add('on');setTimeout(()=>(m||o.code?$('#mName'):$('#mCode')).focus(),50);
+}
+function closeModal(){$('#modal').classList.remove('on');modalCtx=null}
+function saveMed(){
+ const code=$('#mCode').value.trim(),name=$('#mName').value.trim(),batch=$('#mBatch').value.trim(),exp=$('#mExp').value.trim();
+ const mrp=parseFloat($('#mMrp').value),gst=parseInt($('#mGst').value),stock=parseInt($('#mStock').value);
+ if(!code)return toast('Enter the barcode',1);if(!name)return toast('Enter the medicine name',1);if(!batch)return toast('Enter the batch number',1);
+ if(!expEnd(exp))return toast('Expiry must be MM/YYYY, e.g. 08/2027',1);
+ if(!(mrp>=0)||isNaN(mrp))return toast('Enter a valid MRP',1);if(isNaN(stock)||stock<0)return toast('Enter stock quantity',1);
+ const o=modalCtx||{},rec={code,name,batch,exp,mrp,gst,stock};
+ if(o.edit){const i=meds.findIndex(m=>m.code===o.edit);meds[i]=rec;cart.forEach(c=>{if(c.qty>stock)c.qty=Math.max(1,stock)})}
+ else{if(med(code))return toast('This barcode already exists',1);meds.push(rec)}
+ SV('ph_meds',meds);closeModal();toast('Saved: '+name);
+ if(o.add)addToCart(rec);else renderCart();renderStock();
+}
+function editMed(c){openModal({edit:c})}
+function delMed(c){const m=med(c);if(!confirm('Delete '+m.name+' from inventory?'))return;meds=meds.filter(x=>x.code!==c);cart=cart.filter(x=>x.code!==c);SV('ph_meds',meds);renderStock();renderCart()}
+
+/* inventory */
+function renderStock(){
+ const q=$('#sq').value.trim().toLowerCase();
+ const l=meds.filter(m=>!q||m.name.toLowerCase().includes(q)||m.code.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+ $('#stock').innerHTML=l.length?l.map(m=>{const s=expState(m.exp);return `<div class="card"><b>${esc(m.name)}</b> ${m.stock<=5?'<span class="low">LOW STOCK</span>':''}<br><small>Barcode ${esc(m.code)} · Batch ${esc(m.batch)} · MRP ${inr(m.mrp)} · GST ${m.gst}%</small>
+ <div style="margin:6px 0"><b>Stock: ${m.stock}</b> · Exp ${esc(m.exp)}</div>${s==='expired'?'<div class="warn">EXPIRED</div>':s==='soon'?'<div class="warn">Expiring within 30 days</div>':''}
+ <div class="grid"><button class="btn out sm" data-c="${esc(m.code)}" onclick="editMed(this.dataset.c)">Edit</button><button class="btn red sm" data-c="${esc(m.code)}" onclick="delMed(this.dataset.c)">Delete</button></div></div>`}).join(''):'<div class="card"><p class="empty">No medicines yet. Tap “+ Add”, or scan a barcode on the Billing tab to add it on the spot.</p></div>';
+}
+
+/* finish bill */
+function finish(act){
+ if(!cart.length)return toast('Add at least one item',1);
+ const T=calc(),ph=$('#cp').value.replace(/\D/g,'');
+ if(act==='wa'&&ph&&ph.length!==10)return toast('Enter a 10-digit WhatsApp number',1);
+ if(T.lines.some(l=>expState(l.m.exp)==='expired')&&!confirm('This bill has EXPIRED medicine. Continue anyway?'))return;
+ const cash=parseFloat($('#cash')&&$('#cash').value);
+ set.seq=(set.seq||0)+1;const d=new Date();
+ const bill={id:Date.now(),inv:'INV-'+d.getFullYear()+'-'+String(set.seq).padStart(4,'0'),date:d.toISOString(),cust:$('#cn').value.trim(),phone:ph,doctor:$('#dn').value.trim(),mode:pay==='upi'?'UPI':'Cash',cash:pay==='cash'&&!isNaN(cash)?cash:null,
+  items:T.lines.map(l=>({code:l.m.code,name:l.m.name,batch:l.m.batch,exp:l.m.exp,qty:l.c.qty,mrp:l.m.mrp,gst:l.m.gst,disc:l.c.disc,amt:l.after})),
+  od:T.od,sub:T.sub,disc:T.disc,cgst:T.cgst,sgst:T.sgst,total:T.total};
+ T.lines.forEach(l=>{l.m.stock=Math.max(0,l.m.stock-l.c.qty)});
+ bills.push(bill);SV('ph_bills',bills);SV('ph_meds',meds);SV('ph_set',set);
+ cart=[];['#od','#cn','#cp','#dn'].forEach(s=>$(s).value='');renderCart();toast('Bill '+bill.inv+' saved');
+ if(act==='wa')waBill(bill);else if(act==='print')printBill(bill);
+}
+const fd=iso=>{const d=new Date(iso);return d.toLocaleDateString('en-IN')+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})};
+function waBill(b){
+ let t=`*${set.shop||'Medical Shop'}*\n`;if(set.addr)t+=set.addr+'\n';if(set.phone)t+='Ph: '+set.phone+'\n';if(set.dl)t+='DL No: '+set.dl+'\n';if(set.gstin)t+='GSTIN: '+set.gstin+'\n';
+ t+=`\nInvoice: ${b.inv}\nDate: ${fd(b.date)}\n`;if(b.cust)t+='Customer: '+b.cust+'\n';if(b.doctor)t+='Doctor: '+b.doctor+'\n';
+ t+='\n*Medicines*\n';b.items.forEach((i,n)=>{t+=`${n+1}. ${i.name} (Batch ${i.batch}, Exp ${i.exp})\n    ${i.qty} x ${inr(i.mrp)} = ${inr(i.amt)}\n`});
+ t+=`\nSubtotal: ${inr(b.sub)}\n`;if(b.disc>0)t+=`Discount: -${inr(b.disc)}\n`;t+=`CGST: ${inr(b.cgst)}\nSGST: ${inr(b.sgst)}\n*TOTAL: ${inr(b.total)}*\nPayment: ${b.mode}\n\nThank you! Get well soon.`;
+ const u=(b.phone&&b.phone.length===10?'https://wa.me/91'+b.phone:'https://wa.me/')+'?text='+encodeURIComponent(t);
+ window.open(u,'_blank');
+}
+function printBill(b){
+ const r=$('#receipt');r.className=set.paper==='a4'?'a4':'thermal';
+ r.innerHTML=`<div style="text-align:center"><b style="font-size:1.3em">${esc(set.shop||'Medical Shop')}</b><br>${esc(set.addr)}<br>${set.phone?'Ph: '+esc(set.phone)+'<br>':''}${set.dl?'DL No: '+esc(set.dl)+'<br>':''}${set.gstin?'GSTIN: '+esc(set.gstin):''}</div><hr>
+ Invoice: ${esc(b.inv)}<br>Date: ${fd(b.date)}<br>${b.cust?'Customer: '+esc(b.cust)+'<br>':''}${b.doctor?'Doctor: '+esc(b.doctor)+'<br>':''}<hr>
+ <table><tr><th>Item</th><th class="r">Qty</th><th class="r">Amt</th></tr>${b.items.map(i=>`<tr><td>${esc(i.name)}<br><small>B:${esc(i.batch)} Exp:${esc(i.exp)} @${inr(i.mrp)}${i.disc?' -'+i.disc+'%':''}</small></td><td class="r">${i.qty}</td><td class="r">${(+i.amt).toFixed(2)}</td></tr>`).join('')}</table><hr>
+ <table><tr><td>Subtotal</td><td class="r">${inr(b.sub)}</td></tr><tr><td>Discount</td><td class="r">-${inr(b.disc)}</td></tr><tr><td>CGST</td><td class="r">${inr(b.cgst)}</td></tr><tr><td>SGST</td><td class="r">${inr(b.sgst)}</td></tr><tr><td><b>TOTAL</b></td><td class="r"><b>${inr(b.total)}</b></td></tr><tr><td>Payment</td><td class="r">${b.mode}</td></tr></table><hr>
+ <div style="text-align:center">Prices incl. GST. Thank you!</div>`;
+ setTimeout(()=>window.print(),80);
+}
+
+/* history */
+function renderHist(){
+ const f=$('#hd').value,tk=new Date().toDateString();
+ const all=bills.slice().reverse(),l=f?all.filter(b=>{const d=new Date(b.date),p=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return p===f}):all;
+ const sum=a=>a.reduce((s,b)=>s+b.total,0),today=bills.filter(b=>new Date(b.date).toDateString()===tk);
+ $('#stat').innerHTML=`<div>Today<b>${inr(sum(today))}</b>${today.length} bills</div><div>All-time sales<b>${inr(sum(bills))}</b>${bills.length} bills</div>${f?`<div style="grid-column:1/3">Selected date<b>${inr(sum(l))}</b>${l.length} bills</div>`:''}`;
+ $('#hist').innerHTML=l.length?l.map(b=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(b.inv)}</b><b>${inr(b.total)}</b></div><small>${fd(b.date)} · ${b.mode}${b.cust?' · '+esc(b.cust):''}</small>
+ <div style="margin:6px 0;color:var(--mut);font-size:14px">${b.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>
+ <div class="grid"><button class="btn out sm" onclick="printBill(bills.find(x=>x.id===${b.id}))">Print</button><button class="btn out sm" onclick="waBill(bills.find(x=>x.id===${b.id}))">WhatsApp</button></div></div>`).join(''):'<div class="card"><p class="empty">No bills for this selection.</p></div>';
+}
+
+/* settings & backup */
+const SF={shop:'#sShop',addr:'#sAddr',phone:'#sPhone',dl:'#sDl',gstin:'#sGst',upi:'#sUpi',paper:'#sPaper'};
+function loadSettings(){for(const k in SF)$(SF[k]).value=set[k]||''}
+function saveSettings(){
+ const u=$('#sUpi').value.trim();if(u&&!/^[\w.\-]+@[\w.\-]+$/.test(u))return toast('UPI ID looks invalid (example: shop@upi)',1);
+ for(const k in SF)set[k]=$(SF[k]).value.trim();set.gstin=set.gstin.toUpperCase();if(!set.paper)set.paper='thermal';
+ SV('ph_set',set);head();renderPay();toast('Settings saved');
+}
+function head(){$('#hName').textContent=set.shop||'PharmBill';$('#hSub').textContent=set.dl?'DL No: '+set.dl:'Set up your shop in Settings'}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:'pharmbill',version:1,exported:new Date().toISOString(),medicines:meds,bills:bills,settings:set},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pharmbill-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Backup downloaded');
+}
+function importData(inp){
+ const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{
+  const d=JSON.parse(r.result);if(!d||d.app!=='pharmbill'||!Array.isArray(d.medicines)||!Array.isArray(d.bills))throw 0;
+  if(!confirm('Restore backup? This replaces '+meds.length+' medicines and '+bills.length+' bills on this device with '+d.medicines.length+' medicines and '+d.bills.length+' bills from the file.'))return;
+  meds=d.medicines;bills=d.bills;set=Object.assign(set,d.settings||{});cart=[];SV('ph_meds',meds);SV('ph_bills',bills);SV('ph_set',set);
+  head();loadSettings();renderCart();renderStock();renderHist();toast('Backup restored');
+ }catch(e){toast('Invalid backup file',1)}inp.value=''};
+ r.readAsText(f);
+}
+
+head();loadSettings();renderCart();
+</script>
+</body>
+</html>
