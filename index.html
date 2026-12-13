@@ -400,7 +400,7 @@ function pvCalc(){
  const taxable=gross-pdt-bdv,fac=room>0?taxable/room:0;let tax=0;
  pv.items.forEach(it=>{tax+=it._a*fac*(parseFloat(it.gst)||0)/100});
  const raw=taxable+tax,net=Math.round(raw),T={gross,pdt,bdv,disc:pdt+bdv,taxable,cgst:tax/2,sgst:tax/2,ro:net-raw,net};
- const x=$('#psum');if(x)x.innerHTML=`<div><span>Gross Amount (Goods Value)</span><b>${inr(gross)}</b></div><div><span>Total Discount (Product + Bill)</span><b>− ${inr(pdt+bdv)}</b></div><div><span>Taxable Value</span><b>${inr(taxable)}</b></div><div><span>CGST</span><b>${inr(T.cgst)}</b></div><div><span>SGST</span><b>${inr(T.sgst)}</b></div><div><span>Round off</span><b>${T.ro>=0?'+':'−'} ${Math.abs(T.ro).toFixed(2)}</b></div><div class="grand"><span>Net Payable Amount</span><span>${inr(net)}</span></div>`;
+ const x=$('#psum');if(x)x.innerHTML=`<div><span>Gross Amount (Goods Value)</span><b>${inr(gross)}</b></div><div><span>Product Discount Total</span><b>− ${inr(pdt)}</b></div><div><span>Bill Discount</span><b>− ${inr(bdv)}</b></div><div><span>Taxable Value</span><b>${inr(taxable)}</b></div><div><span>CGST</span><b>${inr(T.cgst)}</b></div><div><span>SGST</span><b>${inr(T.sgst)}</b></div><div><span>Round off</span><b>${T.ro>=0?'+':'−'} ${Math.abs(T.ro).toFixed(2)}</b></div><div class="grand"><span>Net Payable Amount</span><span>${inr(net)}</span></div>`;
  return T;
 }
 function renderPv(){
